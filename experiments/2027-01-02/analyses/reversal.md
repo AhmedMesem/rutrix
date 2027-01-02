@@ -89,6 +89,62 @@ reversed model on forward held text reads `0.751635`, worse by `0.026952`. Both 
 each model is bound to the direction it was trained in; the asymmetry says the reversed model generalizes back
 slightly less well than the forward model does, and this file does not measure why.
 
+## The line-ending artefact, and the decomposition corrected
+
+**The corpus is CRLF: 1974 of 1975 lines end with `\r`.** Character reversal moves that `\r` to the start of every
+line, so the reversed corpus begins 1974 lines with `\r` where the forward corpus begins 413 (its blank lines). The
+word-reversed and shuffled corpora carried the artefact too. First and last byte counts:
+
+    corpus                          first \r   last \r
+    held.txt                        413         1974
+    held-rev.txt                    1974        413
+    held-wordrev.txt                480         566
+    held-shuffle.txt                (shuffled)  (shuffled)
+
+No line starts with `.`, `?` or `!` in any corpus: the punctuation sits before the `\r`, so a reversal puts the
+carriage return first and the period second. The artefact the mechanism predicted is real; its carrier is the line
+ending and not the terminal punctuation.
+
+**Rebuilt with the trailing `\r` kept in place**, all three word-order corpora now have the forward corpus's own
+line-ending distribution (413 first, 1974 last). Re-measured on the same checkpoint:
+
+    arm                                        H          gap      corrected gap
+    forward held text (baseline)               0.381986   -        -
+    word order reversed, endings kept          0.403358   -        +0.021372
+    word order shuffled, endings kept          0.399889   -        +0.017903
+    word order reversed, as first run          0.442009   +0.060023   (contaminated)
+    word order shuffled, as first run          0.448030   +0.066044   (contaminated)
+
+**The corrected decomposition, both components derived on the same line as the numbers:**
+
+    adjacency   +0.017903 bits a bit   (derived: shuffled with endings kept - forward)
+    direction   +0.003469 bits a bit   (derived: reversed with endings kept - shuffled with endings kept)
+
+**The contaminated pair is the earlier one and it is labelled so.** Two thirds of the 0.066044 attributed to
+adjacency was the line ending: the corrected figure is 0.017903. The sign of the direction component also flips, from
+-0.006021 to +0.003469 - with the artefact gone, reversed text is slightly *harder* than shuffled text, which is the
+direction one expects and the opposite of what the contaminated pair said.
+
+**Does the bag-of-words conclusion survive?** Yes, in direction and not in size. Order - adjacency and direction
+together - is worth `0.021372` bits a bit against `H 0.381986`, which is **5.6 percent** of the read and still small,
+so the model remains close to a bag of words at this capacity. The two components with their own shares of the same
+`H`: adjacency `0.017903` is **4.7 percent**, direction `0.003469` is **0.9 percent** - direction alone is under one
+percent of the read, which is the sharper statement and the one that would have been lost by rounding the total. The
+numbers to quote are the corrected ones, both derived from the endings-kept corpora.
+
+## The symmetry, restated on the artefact-free model
+
+`0.381913` against `0.381986` was **symmetry within the artefact**: both models had learned the same line-initial
+carriage return, so the pair did not compare a clean forward model with a clean reversed one. The artefact-free pair
+is:
+
+    model                                    evaluated on              H
+    forward                                  forward held              0.381986
+    reversed with endings kept               reversed held (kept)      0.383507
+
+A difference of `+0.001521` bits a bit. The symmetry survives the correction - it is smaller than the contaminated
+version and it is the number to quote.
+
 ## What is not measured
 
 - **The shuffle arm has one seed** (20270102) and one shuffle per line; a different shuffle would move the number

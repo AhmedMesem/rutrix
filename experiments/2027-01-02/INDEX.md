@@ -30,7 +30,19 @@ Everything that produced a number on 2 January 2027, in one archive. Companion d
   adjacency: shuffled +0.066044, reversed +0.060023, so adjacency is worth 0.066044 and direction -0.006021, both
   derived. The model is close to a bag of words at D=64, 2 layers, ctx=64. Arm 1 is run: a model trained on reversed
   text at the same budget reaches H 0.381913 on reversed held text against 0.381986 forward on forward, so the corpus
-  is symmetric in difficulty at this capacity.
+  is symmetric in difficulty at this capacity. **Corrected after the line-ending artefact was found**: the corpus is
+  CRLF and reversal moved the `\r` to the line start, so the first decomposition was contaminated. With the endings
+  kept, adjacency is +0.017903 and direction +0.003469 (both derived), and the artefact-free symmetry is 0.383507
+  against 0.381986. The bag-of-words conclusion survives in direction, not in size.
+
+- `analyses/search-order.md`, `alpha.py` and `results/alpha.json` -- **does structure buy the exponent?** The
+  description length of the answer is invariant under search order (12 of 12 domains, same program, the shortest
+  exact one), the structured order has no power law (slope 0.082, R-squared 0.033), and the blind order's exponent is
+  the space's own cost distribution (derived slope 0.532 from the counts against a measured 0.625). Two ratio bases
+  kept apart and labelled: position 93x at H=10 and 32144x at H=31; cumulative count 30x at cost 10 and 27389x at
+  cost 31. The large gains are recognition of seeded rules; on genuinely new programs the range is 2 to 45, median 4.
+  Harness on the same line as the numbers: 2^17 programs, one-bit state machines over (a,b), one cost model, twelve
+  domains; the prefix-codeword space was not built.
 
 This file maps each artifact to the law entries it supports and the command that reproduces its
 numbers.
